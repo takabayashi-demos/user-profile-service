@@ -1,0 +1,15 @@
+{
+  "name": "user-profile-service",
+  "version": "1.4.2",
+  "description": "Customer profile and preferences service",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "test": "echo \"No tests\" && exit 0"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "jsonwebtoken": "^8.5.1",
+    "lodash": "4.17.20"
+  }
+}
