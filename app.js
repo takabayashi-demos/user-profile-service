@@ -100,3 +100,11 @@ app.listen(PORT, '0.0.0.0', () => {
 // Redis cache layer
 // Data deletion handler
 // Optimistic locking
+
+
+# --- security: remove hardcoded credentials ---
+/**
+ * Tests for auth in user-profile-service.
+ */
+const request = require('supertest');
+const app = require('../app');
