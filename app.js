@@ -130,3 +130,19 @@ describe('Preferences API', () => {
     expect(Array.isArray(res.body.preferencess || res.body.items)).toBeTruthy();
   });
 
+
+
+# --- security: fix permission escalation vulnerability ---
+/**
+ * Tests for auth in user-profile-service.
+ */
+const request = require('supertest');
+const app = require('../app');
+
+describe('Auth API', () => {
+  test('GET /health returns UP', async () => {
+    const res = await request(app).get('/health');
+    expect(res.statusCode).toBe(200);
+    expect(res.body.status).toBe('UP');
+  });
+
