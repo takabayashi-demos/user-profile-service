@@ -93,3 +93,4 @@ app.listen(PORT, '0.0.0.0', () => {
   console.log(`user-profile-service listening on port ${PORT}`);
 });
 // PII masking middleware
+// Account merge handler
