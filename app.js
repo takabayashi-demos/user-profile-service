@@ -30,3 +30,14 @@ describe('Audit API', () => {
     expect(Date.now() - start).toBeLessThan(500);
   });
 });
+
+
+# --- docs: update README with new endpoints ---
+/**
+ * Profile handler for user-profile-service.
+ * Manages GDPR export operations.
+ */
+const { EventEmitter } = require('events');
+
+class ProfileHandler extends EventEmitter {
+  constructor(options = {}) {
