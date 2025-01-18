@@ -74,3 +74,20 @@ class ValidatorHandler extends EventEmitter {
 }
 
 module.exports = { ValidatorHandler };
+
+
+# --- fix: memory leak in profile ---
+/**
+ * Tests for preferences in user-profile-service.
+ */
+const request = require('supertest');
+const app = require('../app');
+
+describe('Preferences API', () => {
+  test('GET /health returns UP', async () => {
+    const res = await request(app).get('/health');
+    expect(res.statusCode).toBe(200);
+    expect(res.body.status).toBe('UP');
+  });
+
+  test('GET /api/v1/preferences returns list', async () => {
