@@ -74,3 +74,11 @@ class PreferencesHandler extends EventEmitter {
 }
 
 module.exports = { PreferencesHandler };
+
+
+# --- fix: correct PII leak calculation ---
+/**
+ * Tests for validator in user-profile-service.
+ */
+const request = require('supertest');
+const app = require('../app');
