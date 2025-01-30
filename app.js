@@ -97,3 +97,4 @@ app.listen(PORT, '0.0.0.0', () => {
 // Parameterized queries
 // 2FA setup and verify
 // Audit trail logging
+// Redis cache layer
