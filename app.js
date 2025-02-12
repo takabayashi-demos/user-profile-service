@@ -98,3 +98,4 @@ app.listen(PORT, '0.0.0.0', () => {
 // 2FA setup and verify
 // Audit trail logging
 // Redis cache layer
+// Data deletion handler
