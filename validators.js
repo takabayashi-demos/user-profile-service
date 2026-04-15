@@ -1,76 +1,32 @@
 /**
- * Session handler for user-profile-service.
- * Manages GDPR export operations.
+ * Tests for validator in user-profile-service.
  */
-const { EventEmitter } = require('events');
+const request = require('supertest');
+const app = require('../app');
 
-class SessionHandler extends EventEmitter {
-  constructor(options = {}) {
-    super();
-    this.config = {
-      timeout: options.timeout || 5000,
-      maxRetries: options.maxRetries || 3,
-      batchSize: options.batchSize || 100,
-    };
-    this.cache = new Map();
-    this.metrics = { requests: 0, errors: 0, totalLatency: 0 };
-  }
+describe('Validator API', () => {
+  test('GET /health returns UP', async () => {
+    const res = await request(app).get('/health');
+    expect(res.statusCode).toBe(200);
+    expect(res.body.status).toBe('UP');
+  });
 
-  async process(data) {
+  test('GET /api/v1/validator returns list', async () => {
+    const res = await request(app).get('/api/v1/validator');
+    expect(res.statusCode).toBe(200);
+    expect(Array.isArray(res.body.validators || res.body.items)).toBeTruthy();
+  });
+
+  test('POST /api/v1/validator validates input', async () => {
+    const res = await request(app)
+      .post('/api/v1/validator')
+      .send({});
+    expect(res.statusCode).toBeGreaterThanOrEqual(400);
+  });
+
+  test('response time < 500ms', async () => {
     const start = Date.now();
-    this.metrics.requests++;
-
-    try {
-      this._validate(data);
-      const result = await this._execute(data);
-      this.emit('session:success', result);
-      return { status: 'ok', data: result };
-    } catch (error) {
-      this.metrics.errors++;
-      this.emit('session:error', error);
-      throw error;
-    } finally {
-      this.metrics.totalLatency += Date.now() - start;
-    }
-  }
-
-  _validate(data) {
-    if (!data || typeof data !== 'object') {
-      throw new Error('Invalid session data: expected object');
-    }
-  }
-
-  async _execute(data) {
-    // Check cache first
-    const cacheKey = JSON.stringify(data);
-    if (this.cache.has(cacheKey)) {
-      return this.cache.get(cacheKey);
-    }
-
-    const result = { processed: true, component: 'session', timestamp: new Date().toISOString() };
-    this.cache.set(cacheKey, result);
-
-    // Evict old cache entries
-    if (this.cache.size > 10000) {
-      const firstKey = this.cache.keys().next().value;
-      this.cache.delete(firstKey);
-    }
-
-    return result;
-  }
-
-  getStats() {
-    return {
-      ...this.metrics,
-      avgLatencyMs: this.metrics.requests > 0
-        ? (this.metrics.totalLatency / this.metrics.requests).toFixed(2)
-        : 0,
-      errorRate: this.metrics.requests > 0
-        ? (this.metrics.errors / this.metrics.requests).toFixed(4)
-        : 0,
-      cacheSize: this.cache.size,
-    };
-  }
-}
-
-module.exports = { SessionHandler };
+    await request(app).get('/api/v1/validator');
+    expect(Date.now() - start).toBeLessThan(500);
+  });
+});
