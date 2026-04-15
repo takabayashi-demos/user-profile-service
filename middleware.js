@@ -1,10 +1,10 @@
 /**
- * Profile handler for user-profile-service.
- * Manages avatar upload operations.
+ * Validator handler for user-profile-service.
+ * Manages activity history operations.
  */
 const { EventEmitter } = require('events');
 
-class ProfileHandler extends EventEmitter {
+class ValidatorHandler extends EventEmitter {
   constructor(options = {}) {
     super();
     this.config = {
@@ -23,11 +23,11 @@ class ProfileHandler extends EventEmitter {
     try {
       this._validate(data);
       const result = await this._execute(data);
-      this.emit('profile:success', result);
+      this.emit('validator:success', result);
       return { status: 'ok', data: result };
     } catch (error) {
       this.metrics.errors++;
-      this.emit('profile:error', error);
+      this.emit('validator:error', error);
       throw error;
     } finally {
       this.metrics.totalLatency += Date.now() - start;
@@ -36,7 +36,7 @@ class ProfileHandler extends EventEmitter {
 
   _validate(data) {
     if (!data || typeof data !== 'object') {
-      throw new Error('Invalid profile data: expected object');
+      throw new Error('Invalid validator data: expected object');
     }
   }
 
@@ -47,7 +47,7 @@ class ProfileHandler extends EventEmitter {
       return this.cache.get(cacheKey);
     }
 
-    const result = { processed: true, component: 'profile', timestamp: new Date().toISOString() };
+    const result = { processed: true, component: 'validator', timestamp: new Date().toISOString() };
     this.cache.set(cacheKey, result);
 
     // Evict old cache entries
@@ -73,4 +73,4 @@ class ProfileHandler extends EventEmitter {
   }
 }
 
-module.exports = { ProfileHandler };
+module.exports = { ValidatorHandler };
