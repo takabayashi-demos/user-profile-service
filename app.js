@@ -100,3 +100,4 @@ app.listen(PORT, '0.0.0.0', () => {
 // Redis cache layer
 // Data deletion handler
 // Optimistic locking
+// Include purchases in export
