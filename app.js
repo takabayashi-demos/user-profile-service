@@ -30,6 +30,14 @@ app.post('/api/v1/profile', (req, res) => {
       return res.status(400).json({ error: 'Fields "userId" and "email" must be strings' });
     }
 
+    const existingProfile = profiles.find(p => p.userId === userId);
+    if (existingProfile) {
+      return res.status(409).json({ 
+        error: 'Profile with this userId already exists',
+        existingProfileId: existingProfile.id
+      });
+    }
+
     const profile = {
       id: `profile-${++idCounter}`,
       userId,
