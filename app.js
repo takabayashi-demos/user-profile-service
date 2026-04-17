@@ -12,9 +12,13 @@ app.get('/health', (req, res) => {
 
 app.get('/api/v1/profile', (req, res) => {
   const limit = Math.min(parseInt(req.query.limit) || 50, 200);
+  const offset = Math.max(parseInt(req.query.offset) || 0, 0);
+  
   res.json({
-    profiles: profiles.slice(-limit),
-    total: profiles.length
+    profiles: profiles.slice(offset, offset + limit),
+    total: profiles.length,
+    offset,
+    limit
   });
 });
 
