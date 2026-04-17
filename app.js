@@ -3,6 +3,7 @@ const app = express();
 
 app.use(express.json());
 
+const MAX_PROFILES = 1000;
 const profiles = [];
 let idCounter = 0;
 
@@ -39,6 +40,11 @@ app.post('/api/v1/profile', (req, res) => {
     };
 
     profiles.push(profile);
+
+    if (profiles.length > MAX_PROFILES) {
+      profiles.shift();
+    }
+
     res.status(201).json(profile);
   } catch (err) {
     console.error('Profile creation error:', err.message);
