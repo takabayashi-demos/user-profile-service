@@ -6,19 +6,22 @@ app.use(express.json());
 const profiles = [];
 let idCounter = 0;
 
-app.get('/health', (req, res) => {
+// Health check handler
+const healthCheck = (req, res) => {
   res.json({ status: 'UP', timestamp: new Date().toISOString() });
-});
+};
 
-app.get('/api/v1/profile', (req, res) => {
+// Get profiles handler
+const getProfiles = (req, res) => {
   const limit = Math.min(parseInt(req.query.limit) || 50, 200);
   res.json({
     profiles: profiles.slice(-limit),
     total: profiles.length
   });
-});
+};
 
-app.post('/api/v1/profile', (req, res) => {
+// Create profile handler
+const createProfile = (req, res) => {
   try {
     const { userId, email, preferences } = req.body || {};
 
@@ -44,7 +47,11 @@ app.post('/api/v1/profile', (req, res) => {
     console.error('Profile creation error:', err.message);
     res.status(500).json({ error: 'Internal server error' });
   }
-});
+};
+
+app.get('/health', healthCheck);
+app.get('/api/v1/profile', getProfiles);
+app.post('/api/v1/profile', createProfile);
 
 app.use((err, req, res, next) => {
   console.error('Unhandled error:', err.message);
