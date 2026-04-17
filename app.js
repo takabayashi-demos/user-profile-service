@@ -18,6 +18,18 @@ app.get('/api/v1/profile', (req, res) => {
   });
 });
 
+app.get('/api/v1/profile/:userId', (req, res) => {
+  const { userId } = req.params;
+  
+  const profile = profiles.find(p => p.userId === userId);
+  
+  if (!profile) {
+    return res.status(404).json({ error: 'Profile not found' });
+  }
+  
+  res.json(profile);
+});
+
 app.post('/api/v1/profile', (req, res) => {
   try {
     const { userId, email, preferences } = req.body || {};
