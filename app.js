@@ -6,6 +6,26 @@ app.use(express.json());
 const profiles = [];
 let idCounter = 0;
 
+// Structured logger
+const logger = {
+  info: (message, meta = {}) => {
+    console.log(JSON.stringify({
+      level: 'info',
+      message,
+      timestamp: new Date().toISOString(),
+      ...meta
+    }));
+  },
+  error: (message, meta = {}) => {
+    console.error(JSON.stringify({
+      level: 'error',
+      message,
+      timestamp: new Date().toISOString(),
+      ...meta
+    }));
+  }
+};
+
 // Health check handler
 const healthCheck = (req, res) => {
   res.json({ status: 'UP', timestamp: new Date().toISOString() });
@@ -14,6 +34,7 @@ const healthCheck = (req, res) => {
 // Get profiles handler
 const getProfiles = (req, res) => {
   const limit = Math.min(parseInt(req.query.limit) || 50, 200);
+  logger.info('Fetching profiles', { limit, total: profiles.length });
   res.json({
     profiles: profiles.slice(-limit),
     total: profiles.length
@@ -26,10 +47,12 @@ const createProfile = (req, res) => {
     const { userId, email, preferences } = req.body || {};
 
     if (!userId || !email) {
+      logger.error('Profile creation failed: missing fields', { userId, email: !!email });
       return res.status(400).json({ error: 'Missing required fields: userId, email' });
     }
 
     if (typeof userId !== 'string' || typeof email !== 'string') {
+      logger.error('Profile creation failed: invalid field types', { userId: typeof userId, email: typeof email });
       return res.status(400).json({ error: 'Fields "userId" and "email" must be strings' });
     }
 
@@ -42,9 +65,10 @@ const createProfile = (req, res) => {
     };
 
     profiles.push(profile);
+    logger.info('Profile created', { profileId: profile.id, userId });
     res.status(201).json(profile);
   } catch (err) {
-    console.error('Profile creation error:', err.message);
+    logger.error('Profile creation error', { error: err.message, stack: err.stack });
     res.status(500).json({ error: 'Internal server error' });
   }
 };
@@ -54,7 +78,7 @@ app.get('/api/v1/profile', getProfiles);
 app.post('/api/v1/profile', createProfile);
 
 app.use((err, req, res, next) => {
-  console.error('Unhandled error:', err.message);
+  logger.error('Unhandled error', { error: err.message, stack: err.stack });
   res.status(500).json({ error: 'Internal server error' });
 });
 
@@ -62,7 +86,7 @@ const PORT = process.env.PORT || 8080;
 
 if (require.main === module) {
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`user-profile-service listening on port ${PORT}`);
+    logger.info('Service started', { port: PORT, service: 'user-profile-service' });
   });
 }
 
