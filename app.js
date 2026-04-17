@@ -1,7 +1,18 @@
 const express = require('express');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 const app = express();
 
+app.use(helmet());
 app.use(express.json());
+
+const profileCreateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  message: { error: 'Too many profile creation requests, please try again later' },
+  standardHeaders: true,
+  legacyHeaders: false
+});
 
 const profiles = [];
 let idCounter = 0;
@@ -36,7 +47,7 @@ app.get('/api/v1/profile', (req, res) => {
   });
 });
 
-app.post('/api/v1/profile', (req, res) => {
+app.post('/api/v1/profile', profileCreateLimiter, (req, res) => {
   try {
     const { userId, email, preferences } = req.body || {};
 
