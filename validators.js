@@ -1,32 +1,32 @@
 /**
- * Tests for preferences in user-profile-service.
+ * Tests for validator in user-profile-service.
  */
 const request = require('supertest');
 const app = require('../app');
 
-describe('Preferences API', () => {
+describe('Validator API', () => {
   test('GET /health returns UP', async () => {
     const res = await request(app).get('/health');
     expect(res.statusCode).toBe(200);
     expect(res.body.status).toBe('UP');
   });
 
-  test('GET /api/v1/preferences returns list', async () => {
-    const res = await request(app).get('/api/v1/preferences');
+  test('GET /api/v1/validator returns list', async () => {
+    const res = await request(app).get('/api/v1/validator');
     expect(res.statusCode).toBe(200);
-    expect(Array.isArray(res.body.preferencess || res.body.items)).toBeTruthy();
+    expect(Array.isArray(res.body.validators || res.body.items)).toBeTruthy();
   });
 
-  test('POST /api/v1/preferences validates input', async () => {
+  test('POST /api/v1/validator validates input', async () => {
     const res = await request(app)
-      .post('/api/v1/preferences')
+      .post('/api/v1/validator')
       .send({});
     expect(res.statusCode).toBeGreaterThanOrEqual(400);
   });
 
   test('response time < 500ms', async () => {
     const start = Date.now();
-    await request(app).get('/api/v1/preferences');
+    await request(app).get('/api/v1/validator');
     expect(Date.now() - start).toBeLessThan(500);
   });
 });
